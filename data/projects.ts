@@ -29,11 +29,11 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: 'DinkBoard',
-    description: 'Pickleball scoreboard app for live scoring, local recovery, nearby sync, and Apple Watch scoring.',
+    description: 'A pickleball scoreboard for keeping score courtside, recovering an interrupted match, and sharing a read-only score nearby.',
     bullets: [
-      'Problem: Keep pickleball scoring fast and reliable from court setup through match history.',
-      'Solution: Reducer-driven Android and iOS apps with local persistence, Bluetooth nearby sync, and watchOS remote scoring.',
-      'Result: A private-by-default app website with support and privacy surfaces for store readiness.'
+      'Role: Built the native Android and iOS scoring flows and the watchOS scoring companion.',
+      'Decision: Both phone apps keep a local rally history so players can resume a match or undo the last point. The phone owns the score; the watch sends scoring actions and displays the result.',
+      'Outcome: Players can resume a match without an account. Nearby spectators can follow the host score without changing it.'
     ],
     tags: ['Android', 'iOS', 'SwiftUI', 'Jetpack Compose'],
     accent: 'from-[#8bca1e]/30 via-[#ff7a2e]/14 to-transparent',
@@ -51,13 +51,13 @@ export const projects: Project[] = [
   },
   {
     title: 'Money Manager: Expense Tracker',
-    description: 'Personal finance app website and support surface for budgeting, transactions, reports, and planning.',
+    description: 'An Android personal finance app for tracking expenses and planning around budgets, bills, and savings goals.',
     bullets: [
-      'Problem: Present a large finance app clearly for users and store review.',
-      'Solution: Dedicated app subdomain with product copy, screenshots, support, and privacy policy.',
-      'Result: A market-facing app site backed by structured content and host-aware routing.'
+      'Role: Built the native Android app in Kotlin and Jetpack Compose, including transaction tracking and financial reports.',
+      'Decision: Keep finance data on the device by default. Recording expenses, reviewing reports, and planning budgets do not depend on a connection.',
+      'Outcome: People can manage day-to-day spending offline instead of waiting for a sync.'
     ],
-    tags: ['Android', 'Kotlin', 'Nuxt'],
+    tags: ['Android', 'Kotlin', 'Jetpack Compose'],
     accent: 'from-[#31dbc2]/28 via-[#2d7067]/12 to-transparent',
     link: 'https://moneymanager.ronjiemanon.com',
     linkLabel: 'Open app site',

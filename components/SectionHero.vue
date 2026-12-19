@@ -1,15 +1,13 @@
 <template>
   <section class="relative mx-auto grid max-w-6xl items-center gap-8 overflow-x-clip px-5 pb-10 pt-8 sm:px-6 lg:min-h-[calc(100svh-var(--nav-h))] lg:grid-cols-[1.02fr_0.98fr] lg:gap-6 lg:pb-16 lg:pt-6">
     <div class="relative z-10 space-y-6">
-      <p class="ui-eyebrow animate-stagger-in">Mobile Engineering</p>
-      <!-- A real space between the names (for search engines and screen readers); the surname never splits at its hyphen. -->
-      <h1 class="ui-display animate-stagger-in [animation-delay:60ms]">{{ firstName }} <span class="whitespace-nowrap">{{ surname }}</span></h1>
-      <h2 class="ui-tagline max-w-xl animate-stagger-in [animation-delay:120ms]">
-        Shipping <span class="text-gradient">Android and iOS</span> products with studio-level polish.
-      </h2>
+      <p class="ui-eyebrow animate-stagger-in">{{ profile.name }} · Mobile engineer</p>
+      <h1 class="animate-stagger-in text-[clamp(2.8rem,6.5vw,5rem)] font-semibold leading-[1.02] tracking-[-0.06em] text-white [animation-delay:60ms]">
+        I build <span class="text-gradient">Android and iOS</span> apps.
+      </h1>
       <p class="max-w-xl text-base leading-relaxed text-slate-300 animate-stagger-in [animation-delay:180ms] sm:text-lg">
-        Software engineer building native apps with Kotlin, Jetpack Compose, Swift, and SwiftUI, on MVVM and Clean
-        Architecture foundations that keep features fast to ship and easy to maintain.
+        I work in Kotlin and Swift, with Jetpack Compose and SwiftUI. My recent projects include an offline-first finance app
+        and a pickleball scoreboard that can recover a match if the app closes.
       </p>
 
       <p
@@ -29,11 +27,11 @@
       <div class="flex flex-wrap gap-2 animate-stagger-in [animation-delay:260ms]">
         <span class="ui-chip border-accent/40 bg-accent/10 text-accent">Android / Kotlin</span>
         <span class="ui-chip border-accent-2/40 bg-accent-2/10 text-accent-2">iOS / Swift</span>
-        <span class="ui-chip border-terminal/35 bg-terminal/10 text-terminal">CI ready releases</span>
       </div>
 
       <div class="flex flex-wrap items-center gap-3 animate-stagger-in [animation-delay:300ms]">
-        <a class="ui-cta-primary" href="#work">Explore my apps</a>
+        <a class="ui-cta-primary" href="#work">See my work</a>
+        <NuxtLink class="ui-cta-secondary" to="/studio">Try the demos</NuxtLink>
         <a class="ui-cta-secondary" href="/resume.pdf" download>
           Review Resume
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -130,8 +128,6 @@ const profile = useProfile()
 const stage = useStage()
 
 const currentRole = profile.experience[0]
-const [firstName, ...surnameParts] = profile.name.split(' ')
-const surname = surnameParts.join(' ')
 // Same list and order as the 3D phone (lib/three/scenes/portfolio.ts), so indexes line up.
 const screens = moneyManagerSite.screenshots
 

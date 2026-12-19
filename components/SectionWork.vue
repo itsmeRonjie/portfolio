@@ -1,11 +1,11 @@
 <template>
-  <section id="work" class="mx-auto max-w-6xl px-5 py-16 sm:px-6 lg:py-24">
+  <section id="work" class="mx-auto scroll-mt-[calc(var(--nav-h)+1rem)] max-w-6xl px-5 py-16 sm:px-6 lg:py-24">
     <div v-reveal class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="ui-eyebrow">Case Studies</p>
-        <h2 class="ui-section-title mt-3">Recent Mobile Deliveries</h2>
+        <h2 class="ui-section-title mt-3">Selected mobile work</h2>
         <p class="mt-3 max-w-xl text-sm text-slate-300 sm:text-base">
-          Android, iOS, and multiplatform work shipped with clean architecture.
+          Two native apps, what I built, and the engineering choices behind them.
         </p>
       </div>
       <NuxtLink class="ui-link" to="/projects">Open project archive →</NuxtLink>
@@ -48,7 +48,10 @@ import ProjectCard from '~/components/ProjectCard.vue'
 import ProjectCaseStudy from '~/components/ProjectCaseStudy.vue'
 
 const projects = useProjects()
-const featured = projects.filter((project) => project.featured)
+const featureOrder = ['work.money-manager', 'work.dinkboard']
+const featured = projects.filter((project) => project.featured).sort((a, b) =>
+  featureOrder.indexOf(a.featured!.slot) - featureOrder.indexOf(b.featured!.slot)
+)
 const professional = projects.filter((project) => project.professional)
 const repositories = projects.filter((project) => project.githubOrg)
 </script>

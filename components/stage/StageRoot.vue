@@ -11,7 +11,7 @@ import type { ScoreSnapshot } from '~/lib/scoreStore'
 import { STAGE_KEY } from '~/composables/useStage'
 import type { StageContext } from '~/composables/useStage'
 
-type SceneName = 'portfolio' | 'money-manager' | 'dinkboard'
+type SceneName = 'portfolio' | 'money-manager' | 'dinkboard' | 'studio'
 type StageModule = typeof import('~/lib/three')
 type StageInstance = InstanceType<StageModule['Stage']>
 type SceneHandle = import('~/lib/three').SceneHandle

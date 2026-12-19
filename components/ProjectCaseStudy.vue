@@ -70,7 +70,7 @@
           alt=""
           loading="lazy"
         />
-        <p class="ui-eyebrow">Case study · {{ project.featured!.platforms }}</p>
+        <p class="ui-eyebrow">{{ project.featured!.platforms }}</p>
       </div>
       <h3 class="text-3xl font-semibold text-white sm:text-4xl">{{ project.title }}</h3>
       <p v-if="listing" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-300">
@@ -111,6 +111,9 @@
         {{ project.linkLabel ?? 'Open project' }}
         <span aria-hidden="true">→</span>
       </a>
+      <p class="text-xs text-slate-400">
+        {{ isIos ? 'Visual: App icon and interactive scoring demo.' : 'Visual: Screenshot of the Android app.' }}
+      </p>
     </div>
   </article>
 </template>
@@ -160,8 +163,12 @@ const edgeStyle = computed(() =>
     : { '--edge-from': 'rgba(49, 219, 194, 0.55)', '--edge-to': 'rgba(61, 220, 132, 0.35)' }
 )
 
-// Bullets are written as "Problem: ...", "Solution: ...", "Result: ...".
-const tones: Record<string, string> = { Problem: 'text-amber-300', Solution: 'text-accent-2', Result: 'text-accent' }
+// Keep label and main copy distinct for each case-study detail.
+const tones: Record<string, string> = {
+  Role: 'text-amber-300',
+  Decision: 'text-accent-2',
+  Outcome: 'text-accent'
+}
 const story = computed(() =>
   props.project.bullets.map((bullet) => {
     const match = /^(\w+):\s*(.*)$/.exec(bullet)
