@@ -33,7 +33,8 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-3 animate-stagger-in [animation-delay:300ms]">
-        <a class="ui-cta-primary" href="/resume.pdf" download>
+        <a class="ui-cta-primary" href="#work">Explore my apps</a>
+        <a class="ui-cta-secondary" href="/resume.pdf" download>
           Review Resume
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14" stroke-linecap="round" stroke-linejoin="round" />
@@ -56,7 +57,11 @@
         <!-- Slot layout: the logo tiles in lib/three/scenes/portfolio.ts are placed in the gaps this leaves. -->
         <StageSlot id="hero.ios" class="!absolute left-[3%] top-[12%] h-[78%] w-[45%] lg:left-[8%] lg:top-[14%] lg:h-[74%] lg:w-[40%]">
           <DeviceFrame variant="ios" tone="titanium" class="-rotate-[5deg] opacity-80">
-            <DinkBoardScoreboard :score="scoreState" />
+            <DinkBoardScoreboard
+              :score="scoreState"
+              :interactive="!stage?.liveSlots.value.has('hero.ios')"
+              @point="stage?.score.score($event)"
+            />
           </DeviceFrame>
         </StageSlot>
         <StageSlot id="hero.android" class="!absolute right-[3%] top-[3%] h-[92%] w-[49%] lg:right-[7%] lg:top-[4%] lg:h-[90%] lg:w-[45%]">
@@ -75,32 +80,37 @@
         </StageSlot>
       </StageSlot>
 
-      <div class="relative z-10 mt-2 flex flex-col items-center gap-3 lg:mt-4">
-        <div class="flex items-center gap-1.5" role="group" aria-label="Money Manager screens">
-          <button
-            v-for="(shot, index) in screens"
-            :key="shot.id"
-            type="button"
-            class="group grid h-6 place-items-center"
-            :aria-label="`Show ${shot.title}`"
-            :aria-pressed="index === activeIndex"
-            @click="selectScreen(index)"
-          >
-            <span
-              class="block h-1.5 rounded-full transition-all duration-500 ease-spring"
-              :class="index === activeIndex ? 'w-6 bg-accent' : 'w-1.5 bg-white/25 group-hover:bg-white/50'"
-            />
-          </button>
+      <div class="relative z-10 mx-auto mt-2 max-w-[600px] lg:mt-4">
+        <div class="grid divide-y divide-white/10 border-y border-white/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div class="flex items-center justify-between gap-2 py-2 sm:pr-3" role="group" aria-label="Money Manager screen demo">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-accent">Money Manager</p>
+              <p class="text-xs text-slate-300" aria-live="polite">{{ activeShot?.title }} · {{ activeIndex + 1 }}/{{ screens.length }}</p>
+            </div>
+            <div class="flex shrink-0 gap-1">
+              <button class="demo-control" type="button" aria-label="Previous Money Manager screen" @click="selectScreen(activeIndex - 1)">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+              <button class="demo-control" type="button" aria-label="Next Money Manager screen" @click="selectScreen(activeIndex + 1)">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 py-2 sm:pl-3" role="group" aria-label="DinkBoard scoring demo">
+            <div>
+              <p class="text-sm font-semibold text-accent-2">DinkBoard</p>
+              <p class="text-xs tabular-nums text-slate-300" aria-live="polite">Demo score: {{ scoreState.home }}–{{ scoreState.away }}</p>
+            </div>
+            <div class="flex shrink-0 gap-1">
+              <button class="demo-control" type="button" aria-label="Add a DinkBoard home point" @click="stage?.score.score('home')">Home +1</button>
+              <button class="demo-control" type="button" aria-label="Add a DinkBoard away point" @click="stage?.score.score('away')">Away +1</button>
+              <button class="demo-control" type="button" aria-label="Undo DinkBoard point" :disabled="!scoreState.canUndo" @click="stage?.score.undo()">Undo</button>
+            </div>
+          </div>
         </div>
-        <!-- Not a live region: it changes on its own every few seconds. -->
-        <p class="text-center text-xs text-slate-400">
-          <span class="text-accent">Money Manager</span> · {{ activeShot?.title }}
-          <span class="mx-1.5 text-slate-600">/</span>
-          <span class="text-accent-2">DinkBoard</span> · live score
-        </p>
-        <div v-if="stage?.live.value" class="flex flex-wrap items-center justify-center gap-3">
+        <div v-if="stage?.live.value" class="mt-3 flex flex-wrap items-center justify-center gap-3">
           <p class="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 sm:block">
-            Drag a phone to spin it · tap to interact
+            Drag a phone to spin it · tap to try the app
           </p>
           <StageMotionToggle />
         </div>
@@ -140,7 +150,20 @@ watch(
 )
 
 const selectScreen = (index: number) => {
-  activeIndex.value = index
-  stage?.command('screen', index)
+  const count = screens.length
+  if (!count) return
+  activeIndex.value = ((index % count) + count) % count
+  stage?.command('screen', activeIndex.value)
 }
+
+// Carry any pre-WebGL selection over from the server-rendered phone.
+watch(() => stage?.live.value, (live) => {
+  if (live) stage?.command('screen', activeIndex.value)
+})
 </script>
+
+<style scoped>
+.demo-control {
+  @apply inline-grid min-h-[44px] min-w-[44px] place-items-center rounded-lg border border-white/15 bg-white/5 px-2 text-xs font-semibold text-slate-100 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40;
+}
+</style>

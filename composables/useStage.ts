@@ -2,7 +2,7 @@ import type { InjectionKey, Ref } from 'vue'
 import type { ScoreSnapshot, ScoreStore } from '~/lib/scoreStore'
 
 export type StagePointerPhase = 'start' | 'move' | 'end' | 'tap'
-export type StagePointerData = { dx: number; dy: number; vx: number }
+export type StagePointerData = { dx: number; dy: number; vx: number; clientX?: number; clientY?: number }
 
 export type StageContext = {
   /** Slot ids currently rendered in 3D (their static fallbacks are hidden). */

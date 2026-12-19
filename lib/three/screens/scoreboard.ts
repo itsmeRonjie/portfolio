@@ -18,6 +18,16 @@ export type ScoreboardOptions = {
 const SANS = 'Sora, "Helvetica Neue", Arial, sans-serif'
 const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace'
 const POP_SECONDS = 0.42
+const PHONE_MARGIN = 28
+
+const phoneTileLayout = (height: number) => {
+  const footerHeight = 104
+  const footerTop = height - 62 - footerHeight
+  const homeTop = 208
+  const gap = 18
+  const tileHeight = (footerTop - homeTop - gap * 2) / 2
+  return { homeTop, awayTop: homeTop + tileHeight + gap, tileHeight, footerHeight, footerTop }
+}
 
 // DinkBoard's own palette, matching the app site.
 const INK = {
@@ -104,6 +114,19 @@ export class ScoreboardScreen {
     this.invalidate()
   }
 
+  /** Three.js UVs start at the bottom; the scoreboard canvas starts at the top. */
+  scoreSideAt(uv: { x: number; y: number }): ScoreSide | undefined {
+    if (this.options.variant !== 'host') return undefined
+    const { width, height } = this.canvas
+    const { homeTop, awayTop, tileHeight } = phoneTileLayout(height)
+    const x = uv.x * width
+    const y = (1 - uv.y) * height
+    if (x < PHONE_MARGIN || x > width - PHONE_MARGIN) return undefined
+    if (y >= homeTop && y < homeTop + tileHeight) return 'home'
+    if (y >= awayTop && y < awayTop + tileHeight) return 'away'
+    return undefined
+  }
+
   /** Repaint if needed. Returns true while a pop animation is still running. */
   update(dt: number) {
     let popping = false
@@ -181,7 +204,7 @@ export class ScoreboardScreen {
     const { width: W, height: H } = this.canvas
     const s = this.snapshot
     const follower = this.options.variant === 'follower'
-    const margin = 28
+    const margin = PHONE_MARGIN
 
     this.beginScreen()
 
@@ -248,11 +271,7 @@ export class ScoreboardScreen {
     this.label(rally, W - margin - chipWidth / 2, 170, `600 19px ${SANS}`, '#d9efc6', 'center')
 
     // Score tiles.
-    const footerHeight = 104
-    const footerTop = H - 62 - footerHeight
-    const tilesTop = 208
-    const gap = 18
-    const tileHeight = (footerTop - gap - tilesTop - gap) / 2
+    const { homeTop, awayTop, tileHeight, footerHeight, footerTop } = phoneTileLayout(H)
 
     const tile = (side: ScoreSide, top: number) => {
       const look = SIDES[side]
@@ -282,8 +301,8 @@ export class ScoreboardScreen {
       }
     }
 
-    tile('home', tilesTop)
-    tile('away', tilesTop + tileHeight + gap)
+    tile('home', homeTop)
+    tile('away', awayTop)
 
     // Footer cells.
     const cells: [string, string][] = follower

@@ -7,11 +7,7 @@ import { ScoreboardScreen } from '../screens/scoreboard'
 import type { SceneFactory } from '../stage'
 import { createPulse, pointerToDevice, SceneKit } from './shared'
 
-const AUTO_CYCLE_SECONDS = 4.6
-const AUTOPLAY_SECONDS = 3.4
-const IDLE_AFTER_INPUT_SECONDS = 8
-
-// Same list and order as the hero's dots (components/SectionHero.vue), so indexes line up.
+// Same list and order as the hero controls (components/SectionHero.vue).
 const screenUrls = moneyManagerSite.screenshots.map((shot) => shot.textureSrc ?? shot.src)
 
 /**
@@ -101,41 +97,17 @@ export const createPortfolioScene: SceneFactory = (stage, { emit, score }) => {
     watchPulse.fire(0.16)
   })
 
-  let screenClock = 0
-  let playClock = 0
-  let now = 0
-  let lastInput = -Infinity
-
   const showScreen = (index: number) => {
     cycler.show(index)
     emit('screen', ((index % cycler.count) + cycler.count) % cycler.count)
   }
 
   kit.tick((frame) => {
-    now = frame.time
     let busy = cycler.update(frame.dt)
     busy = hostBoard.update(frame.dt) || busy
     busy = watchBoard.update(frame.dt) || busy
     busy = watchPulse.update(frame.dt) || busy
 
-    const idle = frame.time - lastInput > IDLE_AFTER_INPUT_SECONDS
-    if (!frame.reducedMotion && idle) {
-      // Only while the device is actually visible: no off-screen redraws or texture downloads.
-      if (devices.android.actor.onScreen) {
-        screenClock += frame.dt
-        if (screenClock > AUTO_CYCLE_SECONDS) {
-          screenClock = 0
-          showScreen(cycler.index + 1)
-        }
-      }
-      if (devices.ios.actor.onScreen) {
-        playClock += frame.dt
-        if (playClock > AUTOPLAY_SECONDS) {
-          playClock = 0
-          score.score(Math.random() < 0.55 ? score.get().serving : score.get().serving === 'home' ? 'away' : 'home')
-        }
-      }
-    }
     return busy
   })
 
@@ -147,26 +119,24 @@ export const createPortfolioScene: SceneFactory = (stage, { emit, score }) => {
     actors: kit.actors,
     slots: (wide) => [...new Set(Object.values(devices).flatMap((device) => device.actor.slots(wide)))],
     pointer(slot, phase, data) {
-      lastInput = now
       const device = pointerToDevice(devices, slot)
       if (!device) {
         return
       }
       if (phase === 'tap') {
         if (device === devices.android) {
-          screenClock = 0
           showScreen(cycler.index + 1)
-        } else {
-          score.score('home')
+        } else if (device === devices.ios && devices.ios.actor.onScreen) {
+          const uv = stage.screenUv(devices.ios.display, data)
+          const side = uv && hostBoard.scoreSideAt(uv)
+          if (side) score.score(side)
         }
         return
       }
       device.actor.pointer(phase, data)
     },
     command(name, ...args) {
-      lastInput = now
       if (name === 'screen') {
-        screenClock = 0
         showScreen(Number(args[0]) || 0)
       }
     },

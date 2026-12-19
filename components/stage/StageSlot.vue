@@ -101,7 +101,7 @@ const finish = (event: PointerEvent, cancelled: boolean) => {
     const stale = event.timeStamp - lastTime > 90
     stage.pointer(props.id, 'end', { dx: 0, dy: 0, vx: stale ? 0 : velocityX })
   } else if (!cancelled && event.timeStamp - startTime < TAP_MS) {
-    stage.pointer(props.id, 'tap', { dx: 0, dy: 0, vx: 0 })
+    stage.pointer(props.id, 'tap', { dx: 0, dy: 0, vx: 0, clientX: event.clientX, clientY: event.clientY })
   }
   moved = false
 }

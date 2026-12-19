@@ -3,10 +3,13 @@ import {
   NeutralToneMapping,
   PerspectiveCamera,
   PMREMGenerator,
+  Raycaster,
   Scene,
+  Vector2,
   WebGLRenderer
 } from 'three'
-import type { ColorRepresentation, WebGLRenderTarget } from 'three'
+import type { ColorRepresentation, Mesh, WebGLRenderTarget } from 'three'
+import type { StagePointerData } from '~/composables/useStage'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { clamp, damp } from './math'
 
@@ -41,7 +44,7 @@ export interface StageActor {
 }
 
 export type PointerPhase = 'start' | 'move' | 'end' | 'tap'
-export type PointerData = { dx: number; dy: number; vx: number }
+export type PointerData = StagePointerData
 
 /** What a scene module hands back to the Vue layer. */
 export type SceneHandle = {
@@ -102,6 +105,18 @@ export class Stage {
   readonly stats = { ticks: 0, renders: 0, sleeps: 0, awake: [] as string[] }
 
   private readonly canvas: HTMLCanvasElement
+  private readonly tapRay = new Raycaster()
+  private readonly tapNdc = new Vector2()
+
+  /** Map a viewport tap to the actual front display, including the phone's current pose. */
+  screenUv(screen: Mesh, { clientX, clientY }: PointerData) {
+    if (clientX === undefined || clientY === undefined) return undefined
+    const { left, top, width, height } = this.canvas.getBoundingClientRect()
+    if (!width || !height) return undefined
+    this.tapNdc.set(((clientX - left) / width) * 2 - 1, 1 - ((clientY - top) / height) * 2)
+    this.tapRay.setFromCamera(this.tapNdc, this.camera)
+    return this.tapRay.intersectObject(screen, false)[0]?.uv
+  }
   private readonly options: StageOptions
   private readonly actors: StageActor[] = []
   private readonly slotCache = new Map<string, SlotRect | null>()

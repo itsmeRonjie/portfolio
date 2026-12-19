@@ -34,19 +34,23 @@
     </div>
 
     <div class="mt-[6%] flex flex-1 flex-col gap-[4%]">
-      <div
+      <component
         v-for="side in sides"
         :key="side"
+        :is="interactive ? 'button' : 'div'"
+        :type="interactive ? 'button' : undefined"
+        :aria-label="interactive ? `Score for ${teams[side]} on the phone` : undefined"
         class="flex flex-1 flex-col justify-between rounded-2xl border p-[6%]"
-        :class="look[side].tile"
+        :class="[look[side].tile, interactive && 'text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white']"
+        @click="interactive && emit('point', side)"
       >
-        <div>
-          <p class="font-mono text-[8px] tracking-[0.18em] text-[#9fbd86]">{{ look[side].label }}</p>
-          <p class="text-[11px] font-semibold">{{ teams[side] }}</p>
-        </div>
-        <p class="text-center text-5xl font-semibold leading-none" :class="look[side].digit">{{ score[side] }}</p>
-        <p class="text-center text-[10px] font-semibold" :class="look[side].soft">{{ caption(side) }}</p>
-      </div>
+        <span>
+          <span class="block font-mono text-[8px] tracking-[0.18em] text-[#9fbd86]">{{ look[side].label }}</span>
+          <span class="block text-[11px] font-semibold">{{ teams[side] }}</span>
+        </span>
+        <span class="text-center text-5xl font-semibold leading-none" :class="look[side].digit">{{ score[side] }}</span>
+        <span class="text-center text-[10px] font-semibold" :class="look[side].soft">{{ caption(side) }}</span>
+      </component>
     </div>
 
     <div class="mt-[5%] grid grid-cols-3 gap-1.5">
@@ -63,9 +67,10 @@ import { SCORE_TEAMS } from '~/lib/scoreStore'
 import type { ScoreSide, ScoreSnapshot } from '~/lib/scoreStore'
 
 /** HTML twin of the 3D scoreboard: the static fallback and the no-WebGL experience. */
-const props = withDefaults(defineProps<{ score: ScoreSnapshot; variant?: 'host' | 'follower' | 'watch' }>(), {
+const props = withDefaults(defineProps<{ score: ScoreSnapshot; variant?: 'host' | 'follower' | 'watch'; interactive?: boolean }>(), {
   variant: 'host'
 })
+const emit = defineEmits<{ point: [side: ScoreSide] }>()
 
 const sides: ScoreSide[] = ['home', 'away']
 const teams = SCORE_TEAMS

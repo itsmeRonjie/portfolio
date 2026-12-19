@@ -65,14 +65,16 @@ export class SceneKit {
   ) {
     const spec = phoneSpec(variant)
     const object = new Group()
-    object.add(createPhone(spec, { palette, screenMaterial, monogram: 'RDM' }, this.bin))
-    return this.dock(
+    const phone = createPhone(spec, { palette, screenMaterial, monogram: 'RDM' }, this.bin)
+    object.add(phone.object)
+    const docked = this.dock(
       object,
       { width: spec.width, height: spec.height },
       { color: palette.accent, opacity: tuning.glow ?? 0.32 },
       stations,
       tuning
     )
+    return { ...docked, display: phone.display }
   }
 
   watch(

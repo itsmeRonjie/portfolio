@@ -292,5 +292,5 @@ export const createPhone = (spec: PhoneSpec, options: PhoneOptions, bin: Dispose
     back.add(mark)
   }
 
-  return phone
+  return { object: phone, display }
 }
